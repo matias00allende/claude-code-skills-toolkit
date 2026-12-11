@@ -1,106 +1,99 @@
 ---
 name: auditar
 description: >
-  Ejecuta una auditoría de seguridad sobre un proyecto o componente, entregando
-  hallazgos priorizados con severidad, impacto, evidencia y recomendación
-  concreta. Usar cuando el usuario diga "auditar", "audit", "audita",
-  "hallazgos de seguridad", "revisar seguridad", "análisis de vulnerabilidades",
-  "busca vulnerabilidades en", "revisa seguridad de", "que tan seguro esta",
-  "compliance", "CIS", "NIST", o pida un informe de seguridad. No usar para
-  revisiones generales de calidad de código (usar la skill review en esos casos).
+  Invocar ANTES de responder o de leer archivos cuando se pida evaluar qué tan
+  seguro está un proyecto, sistema o componente, aunque no se diga "auditar":
+  fija el método y el formato de los hallazgos. Cubre identidad y acceso,
+  secretos, red y exposición, datos, logging, IaC y dependencias; entrega
+  hallazgos priorizados con severidad, evidencia, impacto y recomendación.
+  Disparadores: "auditar", "audit", "hallazgos de seguridad", "revisar
+  seguridad", "análisis de vulnerabilidades", "busca vulnerabilidades en", "qué
+  tan seguro está", "compliance", "CIS", "NIST". Para una auditoría exhaustiva
+  con artefactos en disco delega en un subagente dedicado. No usar para
+  revisión de calidad de código (usar /revisar-codigo) ni para riesgos de un
+  plan (usar /premortem).
+argument-hint: "[proyecto, sistema o componente]"
 model: sonnet
-disable-model-invocation: false
 allowed-tools: Read Glob Grep
 ---
 
-# Auditar - Análisis de seguridad
+# Auditar - Postura de seguridad
 
-Ejecuta auditoría de seguridad sobre: **$ARGUMENTS**
+Objetivo: **$ARGUMENTS**
 
-## Paso 0 - Adjuntar archivos críticos con @
+La auditoría es de solo lectura: no modifica infraestructura, no elimina recursos, no rota credenciales, no ejecuta pruebas intrusivas y no lee el valor de ningún secreto.
 
-Antes de auditar, verifica que los archivos de mayor superficie de ataque están en el contexto.
+## Paso 0 - Alcance y modo
 
-Si el usuario no los adjuntó con `@archivo`, pídelos según el tipo de proyecto:
+1. Confirmar el perímetro: qué proyecto, qué archivos y qué recursos. Si el nombre no corresponde a una carpeta, pedir la ruta.
+2. Confirmar los accesos: se usan solo la cuenta y las credenciales autorizadas para esta auditoría.
+3. Elegir el modo:
+   - **Acotada (por defecto):** un proyecto o componente, en esta conversación, con los pasos de esta skill.
+   - **Exhaustiva:** varias fases, recolección en la nube y artefactos persistidos (inventarios, hallazgos, plan de remediación, backup y rollback). Lanzar un subagente de solo lectura con `model: sonnet` y un prompt autocontenido: proyecto, ruta absoluta, cuenta y perfil de nube autorizados, restricciones y qué debe devolver. Es costosa: proponerla y ejecutarla solo si el usuario la pide. Al terminar, cruzar el informe del agente con hechos ya verificados antes de presentarlo.
+4. Si el destinatario es un auditor externo, usar el formato de evidencia sin juicio (ver Paso 3).
 
-- **IaC / infraestructura como código:** `@[proyecto]/template.yaml` - expone IAM, puertos, accesos
-- **Código de aplicación:** `@[proyecto]/src/[handler].py` o `.js` principal
-- **Variables de entorno / configuración:** `@[proyecto]/.env.example` (nunca `.env` real)
-- **Políticas de acceso:** si están en archivos separados, `@[proyecto]/iam/policy.json`
-- **Dependencias:** `@[proyecto]/requirements.txt` o `@[proyecto]/package.json`
+## Paso 1 - Reconocimiento
 
-Ejemplo: "Para la auditoría necesito el template de infraestructura y el handler principal.
-¿Puedes adjuntarlos con `@mi-proyecto/template.yaml` y `@mi-proyecto/src/handler.py`?"
+Leer directamente lo que esté en disco; pedir al usuario solo lo que no se pueda localizar.
 
-Si el directorio del proyecto está accesible y los archivos se pueden leer: proceder directamente.
+1. Tipo de sistema: Lambda, contenedor, EC2, aplicación web, script, IaC, servidor on-prem.
+2. `CLAUDE.md` y documentación del proyecto, plantillas de IaC, puntos de entrada, manifiestos de dependencias, configuración de ejemplo (`.env.example`; el `.env` real no se copia al informe).
+3. Hallazgos previos: `docs/SEGURIDAD_HALLAZGOS.md` o equivalente.
+4. Para dominios públicos, sugerir `/ssllabs`; para el detalle del código, `/revisar-codigo`.
 
----
+## Paso 2 - Análisis por dominio
 
-## Paso 1: Reconocimiento inicial
+Revisar lo que aplique al tipo de sistema:
 
-Antes de analizar, determina:
-1. Tipo de proyecto (función serverless, VM, contenedor, app web, script, IaC)
-2. Busca archivos de hallazgos previos: `docs/SEGURIDAD_HALLAZGOS.md` o similar
-3. Identifica el perímetro: qué archivos/recursos están en scope
+- **Credenciales y secretos:** valores en código o configuración versionada; parámetros de CloudFormation sin `NoEcho`; secretos fuera de Secrets Manager.
+- **Identidad y acceso:** políticas IAM con comodines o administrativas; recursos sin autenticación; MFA ausente en operaciones críticas; cuentas de servicio con privilegios de más.
+- **Red y exposición:** Security Groups abiertos a `0.0.0.0/0`; puertos innecesarios; TLS ausente u obsoleto; buckets o endpoints públicos no intencionales; WAF y restricción geográfica cuando correspondan.
+- **Datos:** cifrado en tránsito y en reposo; datos personales sin enmascarar; retención y eliminación; transferencias a terceros.
+- **Aplicación:** validación de entrada; manejo de errores que filtra información; dependencias con vulnerabilidades conocidas (indicar versión y fuente del aviso).
+- **CI/CD y cadena de suministro:** despliegues fuera de pipeline; permisos del rol de build; dependencias sin fijar.
+- **Observabilidad:** logging de acciones críticas; retención; alertas ante eventos de seguridad.
+- **Resiliencia:** respaldos, recuperación probada, `DeletionPolicy`.
+- **IA, si el sistema usa modelos:** guardrails; datos enviados al modelo; inyección de prompt; trazabilidad de las llamadas.
 
-## Paso 2: Análisis por dominio
+Marcos de referencia según pertinencia: ISO/IEC 27001 y 27002, NIST CSF, CIS Controls, OWASP, MITRE ATT&CK, AWS Well-Architected (pilar de seguridad). Citar el control solo cuando el hallazgo corresponde de verdad.
 
-Revisa según aplique al tipo de proyecto:
-
-**Credenciales y secretos**
-- Hardcoded credentials, API keys, passwords en código
-- Variables de entorno expuestas, `.env` en repositorio
-- Secretos en IaC como parámetros sin protección de valor (ej. sin `NoEcho` en CloudFormation)
-
-**Control de acceso**
-- Políticas de permisos demasiado amplias (acceso administrador total, wildcards)
-- Recursos sin autenticación o con autenticación débil
-- MFA no requerido para operaciones críticas
-
-**Red y exposición**
-- Puertos abiertos innecesarios, grupos de seguridad abiertos a `0.0.0.0/0`
-- Servicios sin TLS o con versiones vulnerables (TLS 1.0/1.1)
-- Buckets/almacenamiento con acceso público no intencional
-
-**Aplicación**
-- Validación de entrada ausente (SQLi, XSS, command injection)
-- Manejo de errores que expone información sensible
-- Dependencias con CVEs conocidos
-
-**Observabilidad y trazabilidad**
-- Logging ausente o insuficiente para acciones críticas
-- Retención de logs inadecuada
-- Sin alertas en eventos de seguridad
-
-## Paso 3: Formato de hallazgos
-
-Para cada hallazgo:
+## Paso 3 - Hallazgos
 
 ```
-[ID] SEVERIDAD - Título del hallazgo
-Evidencia: [archivo:línea o recurso concreto]
-Impacto: [qué puede pasar si se explota]
-Recomendación: [acción concreta y específica]
-Estado: [Nuevo | Ya conocido]
-Clasificación: [Verificado | Inferido | Recomendado]
+[ID] SEVERIDAD - Título
+Evidencia: [archivo:línea, recurso o salida de comando, con fecha]
+Impacto: [qué puede ocurrir]
+Causa: [confirmada / hipótesis]
+Recomendación: [acción concreta]
+Responsable sugerido: [rol o equipo, si se conoce]
+Marco: [control, si corresponde]
+Estado: Nuevo / Conocido (ref) / Corregido desde la auditoría anterior
+Base: Verificado / Inferido
 ```
 
-Severidades: CRÍTICO / ALTO / MEDIO / BAJO / INFORMATIVO
+Severidades: CRÍTICO, ALTO, MEDIO, BAJO, INFORMATIVO.
 
-Marco de referencia: ISO 27001, NIST CSF, CIS Controls, buenas prácticas de seguridad del proveedor cloud correspondiente.
+Reglas de evidencia:
 
-## Paso 4: Resumen ejecutivo
+- Todo hallazgo tiene evidencia observable. Sin evidencia no es hallazgo: va en una sección aparte de "riesgos potenciales por verificar".
+- Las buenas prácticas sin desviación observada van como "Recomendado", fuera del conteo.
+- Un hallazgo previo no se repite como abierto por figurar en un documento: contrastarlo con el código y el recurso actuales. La ficha puede estar desactualizada en ambos sentidos.
+- En el informe los secretos se citan por ubicación, con el valor enmascarado.
+- **Formato para auditor externo:** solo hechos con fuente, fecha y comando por cada control; sin etiquetas de cumplimiento, semáforos ni sección de brechas. El auditor aplica su criterio.
 
-Al finalizar:
-1. Total de hallazgos por severidad
-2. Top 3 más urgentes con acción inmediata recomendada
-3. Comparación con hallazgos previos si existe `docs/SEGURIDAD_HALLAZGOS.md`
-4. Riesgo residual estimado: ALTO / MEDIO / BAJO
+## Paso 4 - Resumen ejecutivo
 
-**Regla crítica:** No inventes vulnerabilidades. Todo hallazgo debe tener evidencia en código, configuración o recurso observable. Diferencia siempre: Verificado / Inferido / Recomendado.
+1. Conteo por severidad, obtenido de la lista de hallazgos.
+2. Las 3 acciones más urgentes.
+3. Cambios respecto de la auditoría anterior: nuevos, corregidos, persistentes.
+4. Cobertura: qué se revisó, qué no y por qué (bloqueado por herramienta o por entorno).
+5. Riesgo residual estimado (ALTO, MEDIO o BAJO) con su fundamento.
 
-## Troubleshooting
+Si el usuario pide guardar el resultado, el destino es `docs/SEGURIDAD_HALLAZGOS.md` del proyecto, agregando una entrada con fecha en vez de reescribir el historial. Las remediaciones no se ejecutan desde esta skill: pasan por `/planificar`.
 
-**No se encuentra el proyecto en $ARGUMENTS:** Pedir ruta exacta o confirmar el nombre/ubicación del proyecto.
+## Casos límite
 
-**Archivos binarios o de estado (`.tfstate`, etc.) en el análisis:** Solo analizar por referencia de nombres, nunca leer binarios directamente.
+- **Binarios o archivos de estado (`.tfstate`):** analizar por referencia; no volcar su contenido.
+- **Sin acceso a la cuenta o al servidor:** auditar lo que hay en disco y declarar la cobertura parcial; no inferir el estado real de la nube.
+- **Servidores:** inspección de solo lectura por el canal ya autorizado; no copiar scripts al servidor ni cambiar configuración.
+- **Hallazgo crítico con explotación en curso o datos expuestos:** detener la auditoría y avisar al usuario de inmediato; pasa a ser respuesta a incidente.

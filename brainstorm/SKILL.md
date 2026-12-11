@@ -1,143 +1,84 @@
 ---
 name: brainstorm
 description: >
-  Explora opciones de diseño y evalúa alternativas arquitectónicas cuando hay más de un
-  enfoque válido. Fuerza análisis estructurado antes de comprometer una solución. Usar
-  cuando el usuario diga "brainstorm", "qué opciones tenemos", "cómo podríamos hacer
-  esto", "evalúa las alternativas", "qué arquitectura usamos", "cuál es la mejor forma
-  de", "piensa en cómo resolver", "analiza las opciones para".
+  Invocar ANTES de recomendar cuando el usuario pregunta qué opciones hay o cuál
+  es la mejor forma de hacer algo y el enfoque aún no está decidido: encuadra el
+  problema, genera 2 a 4 opciones realmente distintas, analiza trade-offs y
+  entrega una recomendación argumentada, sin implementar. Disparadores:
+  "brainstorm", "qué opciones tenemos", "cómo podríamos hacer esto", "cómo lo
+  hacemos", "compara alternativas", "evalúa las alternativas", "qué arquitectura
+  usamos", "cuál es la mejor forma de", "analiza las opciones para". Si el
+  enfoque ya está decidido, usar /planificar; para buscar por qué fallaría una
+  opción elegida, usar /premortem.
+argument-hint: "[problema o decisión]"
 model: sonnet
-disable-model-invocation: false
-allowed-tools: Read Glob Grep
+allowed-tools: Read Glob Grep Write
 ---
 
-# Diseño antes de implementar - Exploración estructurada
+# Brainstorm - Alternativas antes de comprometer una solución
 
-Este espacio es para pensar, no para implementar. El output es una decisión documentada, no código.
+Problema o decisión: **$ARGUMENTS**
 
----
+El resultado es una decisión documentada, no código.
 
-## Fase 1 - Encuadre del problema
+## Fase 1 - Encuadre
 
-Antes de explorar soluciones, asegúrate de que el problema esté bien definido:
+1. **Problema raíz:** qué limitación real hay y por qué el estado actual no basta.
+2. **Criterios de éxito:** medibles cuando sea posible.
+3. **Restricciones duras:** lo que no puede cambiar (costo, stack, normativa, plazos, capacidad del equipo, cláusulas contractuales).
+4. **Restricciones blandas:** preferencias que podrían ceder.
+5. **Quién decide, quién aprueba, quién ejecuta y quién acepta el riesgo.**
 
-1. **Problema raíz:** ¿Qué limitación real hay? ¿Por qué el estado actual es insuficiente?
-2. **Criterios de éxito:** ¿Cómo sabremos que la solución funciona? (medibles cuando sea posible)
-3. **Restricciones duras:** qué no puede cambiar (presupuesto, stack tecnológico, normativa, plazos, capacidad del equipo)
-4. **Restricciones blandas:** qué preferimos pero podría ceder
-5. **Contexto organizacional:** ¿hay implicaciones políticas, presupuestarias, de gobernanza o de adopción?
+Leer el contexto disponible (CLAUDE.md del proyecto, código, decisiones previas en `docs/ADR-*`) antes de preguntar. Si el problema no está claro, decirlo: una buena solución al problema equivocado es un fracaso.
 
-Si el problema no está claro: señalarlo. Una buena solución al problema equivocado es un fracaso.
+## Fase 2 - Alternativas
 
----
+Entre 2 y 4 opciones genuinamente distintas, no variantes de una misma idea. Siempre incluir:
 
-## Fase 2 - Generación de alternativas
-
-Genera entre 2 y 4 opciones reales. Reglas:
-
-- Cada opción debe ser genuinamente distinta (no variantes menores de la misma idea)
-- Incluir al menos una opción conservadora (bajo riesgo, menor cambio) y una opción agresiva (mayor impacto, mayor riesgo)
-- No descartar opciones prematuramente - el objetivo de esta fase es amplitud
-
-**Formato por opción:**
+- la opción nativa o ya disponible (función del servicio, herramienta ya pagada, no hacer nada), antes de proponer construir algo;
+- la solución mínima suficiente;
+- si existe, una opción de mayor alcance con su costo real.
 
 ```
-## Opción [N]: [nombre descriptivo]
-
-Descripción: [qué es, cómo funciona]
-Stack/componentes: [qué tecnologías o servicios involucra]
-
-Ventajas:
-- [ventaja concreta]
-- [ventaja concreta]
-
-Desventajas / riesgos:
-- [desventaja o riesgo concreto]
-- [desventaja o riesgo concreto]
-
-Complejidad de implementación: Baja / Media / Alta
+## Opción N: [nombre]
+Descripción: [qué es y cómo funciona]
+Componentes: [tecnologías o servicios]
+Ventajas: [concretas]
+Desventajas y riesgos: [concretos]
+Complejidad: Baja / Media / Alta
 Reversibilidad: Fácil / Difícil / Irreversible
-Costo estimado: [si aplica]
-Dependencias: [qué debe estar listo para que esto funcione]
+Costo: [implementación y operación; "sin dato" si no hay fuente, nunca una cifra inventada]
+Dependencias: [qué debe existir antes]
 ```
 
----
+Cada afirmación sobre límites, precios o capacidades de un servicio se verifica en documentación oficial o se marca como "por verificar".
 
-## Fase 3 - Análisis comparativo
+## Fase 3 - Comparación
 
-Construye una tabla de trade-offs con los criterios más relevantes para este problema:
-
-```
-| Criterio              | Opción 1 | Opción 2 | Opción 3 |
-|-----------------------|----------|----------|----------|
-| [criterio 1]          |          |          |          |
-| [criterio 2]          |          |          |          |
-| Seguridad             |          |          |          |
-| Costo                 |          |          |          |
-| Mantenibilidad        |          |          |          |
-| Velocidad de entrega  |          |          |          |
-| Riesgo operativo      |          |          |          |
-```
-
-Criterios siempre presentes (adaptar al contexto):
-- Seguridad / compliance
-- Costo (implementación + operación mensual)
-- Mantenibilidad a largo plazo
-- Riesgo operativo (qué puede fallar en producción)
-- Velocidad de entrega
-- Reversibilidad (qué tan fácil es hacer rollback)
-- Adopción (si involucra usuarios o equipos)
-
----
+Tabla de trade-offs con los criterios de la Fase 1 más los que apliquen de esta lista: seguridad y cumplimiento, costo (visible y oculto), mantenibilidad y soporte, riesgo operativo, velocidad de entrega, reversibilidad, adopción.
 
 ## Fase 4 - Recomendación
 
-Presenta una recomendación concreta con justificación:
-
 ```
-## Recomendación: Opción [N] - [nombre]
+## Recomendación: Opción N - [nombre]
 
-Por qué es la mejor opción para este contexto:
-[Argumentos específicos - no genéricos. Referencia a restricciones y criterios de la Fase 1]
-
-Por qué no las otras:
-- Opción X: [razón específica de descarte]
-- Opción Y: [razón específica de descarte]
-
-Riesgos aceptados conscientemente:
-[Los trade-offs negativos de la opción elegida que se asumen con esta decisión]
-
-Condiciones para que esta recomendación cambie:
-[Si X ocurre, reconsiderar Opción Y]
+Por qué para este contexto: [argumentos ligados a las restricciones y criterios de la Fase 1]
+Por qué no las otras: [razón específica por opción]
+Riesgos que se aceptan: [trade-offs negativos asumidos]
+Qué haría cambiar la recomendación: [condición observable]
+Siguiente acción: [quién aprueba y qué se hace después]
 ```
 
----
+Distinguir en todo el análisis: Verificado (con fuente), Inferido (deducción) y Supuesto (sin datos).
 
-## Gate de implementación
+## Después de la recomendación
 
-**No se implementa nada hasta que el usuario apruebe la recomendación.**
+- No se implementa nada hasta que el usuario elija.
+- Si aprueba: `/planificar` para descomponer la implementación. Si la decisión es de alto impacto o difícil de revertir: `/premortem` sobre la opción elegida.
+- Si la decisión tiene efectos de mediano o largo plazo, registrar un ADR en `<proyecto>/docs/ADR-<NNN>-<descripcion>.md`. Plantilla y criterios: [reference/adr-template.md](reference/adr-template.md).
 
-Si el usuario aprueba → invocar la skill `plan` de esta colección para descomponer la implementación.
-Si el usuario pide modificaciones → actualizar el análisis y presentar nuevamente.
+## Casos límite
 
----
-
-## Registro de decisión (ADR)
-
-Si la decisión tiene implicaciones de mediano o largo plazo, guardar en:
-
-`<proyecto>/docs/ADR-[NNN]-[descripcion].md`
-
-Formato y criterios de cuándo crear un ADR: ver [reference/adr-template.md](reference/adr-template.md)
-
----
-
-## Troubleshooting
-
-**El usuario ya tiene una solución en mente y solo pide validarla:** Ejecutar igual las 4 fases. Si la solución es la mejor, la recomendación la confirma con evidencia. Si no, el análisis estructurado lo muestra antes de comprometer trabajo.
-
-**El problema tiene demasiadas variables para 2-4 opciones:** Reducir el alcance: separar decisiones independientes y hacer un brainstorm por cada eje. Un brainstorm con 8 opciones no es análisis, es inventario.
-
-**Las opciones parecen todas iguales (variantes menores):** Forzar al menos una opción que cambie radicalmente el enfoque: no agregar un servicio sino eliminarlo, no migrar sino reescribir, no integrar sino separar. La diversidad real revela trade-offs que las variantes no muestran.
-
-**El usuario aprueba pero el plan posterior es inimplementable:** El brainstorm no exploró dependencias ni restricciones reales. Volver a Fase 1 con las restricciones concretas antes de reiterar.
+- **El usuario ya tiene una solución y pide validarla:** contrastarla al menos con la opción nativa y con la mínima suficiente. Si es la mejor, confirmarlo con los argumentos; si no, mostrar por qué.
+- **Demasiadas variables:** separar las decisiones independientes y hacer un análisis por eje.
+- **Todas las opciones se parecen:** forzar una que cambie el enfoque (eliminar un componente en vez de agregarlo, comprar en vez de construir, separar en vez de integrar).

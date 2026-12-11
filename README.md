@@ -1,36 +1,76 @@
 # Claude Code Skills Toolkit
 
-Colección curada de [Skills de Claude Code](https://docs.claude.com/en/docs/claude-code/skills)
-de uso general: planificación, debugging, revisión de seguridad, análisis de
-documentos y gestión de contexto de conversación. Cada skill es una carpeta
-autocontenida con su propio `SKILL.md` (y, cuando aplica, scripts de soporte),
-lista para copiar directamente a tu directorio de skills de Claude Code.
+Colección de [Skills de Claude Code](https://docs.claude.com/en/docs/claude-code/skills)
+de uso general: planificación, depuración, revisión de código, calidad,
+documentación, redacción, análisis de documentos y diseño de interfaces. Cada
+skill es una carpeta autocontenida con su `SKILL.md` y, cuando aplica, uno o
+dos archivos de apoyo, lista para copiar a tu directorio de skills.
 
-Todas las skills son de propósito general, sin dependencias de ningún contexto,
-dominio, credencial ni dato institucional específico.
+Todas son de propósito general, sin dependencias de ningún contexto,
+credencial ni dato de una organización específica. Están escritas en español.
 
 ## Qué es una Skill de Claude Code
 
 Una skill es un archivo `SKILL.md` con frontmatter YAML (`name`, `description`,
 `model`, `allowed-tools`) más instrucciones en Markdown. Claude Code la carga
-automáticamente cuando el `description` calza con lo que el usuario pide, o el
-usuario la invoca explícitamente con `/nombre-skill`. El campo `description`
-debe listar triggers explícitos (frases que el usuario diría) para que la
-detección automática funcione bien.
+cuando el `description` calza con lo que el usuario pide, o cuando el usuario
+la invoca con `/nombre-skill`. El campo `description` lista disparadores
+explícitos (frases que el usuario diría) para que la detección automática
+funcione bien.
 
 ## Catálogo
 
-| Skill | Modelo sugerido | Qué hace | Cuándo usarla |
-|---|---|---|---|
-| [`plan`](plan/) | sonnet | Descompone una tarea de implementación en pasos atómicos verificables antes de escribir código. Gate de diseño. | Antes de implementar algo con más de 3 pasos o decisiones de arquitectura. |
-| [`brainstorm`](brainstorm/) | sonnet | Explora 2-4 alternativas de diseño con tabla comparativa y recomendación justificada. Incluye plantilla de ADR. | Cuando hay más de un enfoque válido y hay que decidir con criterio, no por default. |
-| [`debug`](debug/) | sonnet | Depuración sistemática en 4 fases: reproducir, analizar, generar hipótesis ordenadas, corregir y verificar. | Cuando algo falla y hay presión por saltar directo a un fix sin entender la causa. |
-| [`review`](review/) | sonnet | Code review de seguridad y calidad: OWASP Top 10, secretos hardcodeados, compliance CIS/NIST/ISO 27001, patrones inseguros por lenguaje. | Antes de mergear o entregar código, o para una revisión puntual de un archivo/proyecto. |
-| [`auditar`](auditar/) | sonnet | Auditoría de seguridad de un proyecto o componente completo (no solo código): credenciales, control de acceso, red, observabilidad. Entrega hallazgos con severidad. | Auditorías de seguridad más amplias que un code review, incluyendo infraestructura. |
-| [`verificar`](verificar/) | haiku | Gate obligatorio antes de declarar cualquier tarea "completa": exige ejecutar un comando de verificación real y adjuntar evidencia. | Al cerrar cualquier tarea, para evitar reportar como listo algo no probado. |
-| [`pdf`](pdf/) | haiku | Convierte PDF/DOCX/XLSX/PPTX/HTML/CSV a Markdown para análisis por texto en vez de LLM vision (70-90% menos tokens). Incluye script wrapper. | Cada vez que haya que analizar un documento que no sea código fuente. |
-| [`transcribir`](transcribir/) | haiku | Transcribe audio/video a texto con `openai-whisper` local (con soporte GPU), descargando primero con `yt-dlp` si el input es una URL. Incluye script wrapper. | Reuniones, capacitaciones, videos que hay que convertir a texto. |
-| [`contexto`](contexto/) | haiku | Guía sobre los 4 controles de contexto de conversación de Claude Code (Escape, doble Escape, `/compact`, `/clear`) y cuál usar según la situación. | Conversaciones largas, ruido acumulado, o necesidad de retroceder a un punto anterior. |
+### Antes y durante el desarrollo
+
+| Skill | Modelo sugerido | Qué hace |
+|---|---|---|
+| [`brainstorm`](brainstorm/) | sonnet | Encuadra un problema, genera 2 a 4 opciones realmente distintas, analiza trade-offs y entrega una recomendación, sin implementar. Incluye plantilla de ADR. |
+| [`premortem`](premortem/) | sonnet | Supone que un plan ya fracasó y reconstruye por qué: cadenas de eventos, supuestos ocultos, señales tempranas, plan revisado y checklist de lanzamiento. |
+| [`planificar`](planificar/) | sonnet | Descompone una implementación ya decidida en tareas atómicas verificables, con orden, dependencias, reversión y aprobación antes de escribir código. |
+| [`calidad-codigo`](calidad-codigo/) | sonnet | Guía la escritura de código nuevo: diseño mínimo suficiente, manejo de errores, contratos, pruebas que detectan fallos reales y los defectos típicos del código generado por IA. |
+| [`depurar`](depurar/) | sonnet | Diagnóstico en 4 fases: reproducir, analizar, hipótesis falseables y fix mínimo verificado, sin saltar a soluciones. |
+| [`stack-json`](stack-json/) | opus | Diseña un stack AWS en CloudFormation JSON con estándares de mínimo privilegio, secretos, WAF, etiquetado de costos y Change Set obligatorio. |
+
+### Revisión
+
+| Skill | Modelo sugerido | Qué hace |
+|---|---|---|
+| [`revisar-codigo`](revisar-codigo/) | sonnet | Revisión de seguridad, correctitud y calidad con hallazgos por severidad, evidencia en `archivo:línea` y veredicto. |
+| [`auditar`](auditar/) | sonnet | Evalúa la postura de seguridad de un proyecto o sistema: identidad y acceso, secretos, red, datos, logging, IaC y dependencias. |
+| [`diseno-interfaces`](diseno-interfaces/) | sonnet | Estándar para diseñar y revisar interfaces web: jerarquía, formularios, tablas, estados, accesibilidad WCAG 2.2 AA, responsive y verificación en navegador. |
+
+### Documentos y texto
+
+| Skill | Modelo sugerido | Qué hace |
+|---|---|---|
+| [`pdf`](pdf/) | haiku | Convierte PDF, DOCX, XLSX, PPTX, HTML o CSV a Markdown para analizarlo como texto, con 70 a 90 % menos tokens que la lectura por visión. Incluye script. |
+| [`transcribir`](transcribir/) | haiku | Transcribe audio o video con `openai-whisper` en local; si la entrada es una URL, descarga antes el audio con `yt-dlp`. Incluye script. |
+| [`doc`](doc/) | sonnet | Escribe o actualiza README y documentación técnica contrastando cada dato con el código y los recursos reales. |
+| [`redactar`](redactar/) | (hereda) | Redacta o revisa cualquier texto que otra persona va a leer, sin relleno ni prosa genérica y sin perder ni inventar datos. Incluye un linter editorial con más de 40 reglas. |
+
+### Inicio de sesión y de proyecto
+
+| Skill | Modelo sugerido | Qué hace |
+|---|---|---|
+| [`arrancar`](arrancar/) | haiku | Briefing de inicio de sesión: lee la memoria persistente y las notas de trabajo y resume proyectos activos, trabajo interrumpido y pendientes. |
+| [`init-proyecto`](init-proyecto/) | haiku | Crea la estructura base de un proyecto nuevo: `.claude/settings.json`, notas de trabajo, `CLAUDE.md` y su fila en el inventario de proyectos. |
+
+## Cambios respecto de la versión anterior
+
+Tres skills se renombraron para no chocar con comandos nativos de Claude Code
+y dos pasaron a ser subcomandos de `session-audit`, que ahora vive en su
+propio repo:
+
+| Nombre anterior | Ahora |
+|---|---|
+| `plan` | `planificar` |
+| `debug` | `depurar` |
+| `review` | `revisar-codigo` |
+| `verificar` | `/session-audit verificar` |
+| `contexto` | `/session-audit contexto` |
+
+Si tenías instaladas las anteriores, borra sus carpetas antes de copiar las
+nuevas para que no compitan por los mismos disparadores.
 
 ## Instalación
 
@@ -38,63 +78,64 @@ Cada skill es independiente. Copia la carpeta completa de la skill que quieras
 usar a tu directorio de skills de Claude Code:
 
 ```bash
-# Windows
+# Windows (Git Bash)
 cp -r nombre-skill/ "$USERPROFILE/.claude/skills/nombre-skill/"
 
 # macOS / Linux
 cp -r nombre-skill/ "$HOME/.claude/skills/nombre-skill/"
 ```
 
-O para instalar toda la colección:
+Claude Code detecta cualquier carpeta con un `SKILL.md` válido en ese
+directorio. Si la skill no aparece, reinicia Claude Code.
 
-```bash
-cp -r */ "$HOME/.claude/skills/"
-```
-
-Claude Code detecta automáticamente cualquier carpeta con un `SKILL.md` válido
-en ese directorio. No requiere reiniciar la sesión en la mayoría de los casos,
-pero si la skill no aparece, reinicia Claude Code.
-
-## Skills con script wrapper (`pdf`, `transcribir`)
-
-Estas dos skills incluyen un script Python en su carpeta `scripts/`, con sus
-propios requisitos de dependencias (ver la sección "Requisitos" dentro de cada
-`SKILL.md`). El resto de las skills son puramente instrucciones para el modelo
-y no requieren instalar nada adicional.
+`pdf`, `transcribir` y `redactar` traen un script Python en `scripts/`; las
+rutas `scripts/...` de cada `SKILL.md` son relativas a la carpeta de la skill.
+`pdf` requiere `markitdown`; `transcribir` requiere `openai-whisper`, `ffmpeg`
+y, para URLs, `yt-dlp`; el linter de `redactar` usa solo la biblioteca
+estándar. El resto son solo instrucciones y no requieren instalar nada.
 
 ## Convenciones de esta colección
 
 - **`allowed-tools` mínimo:** cada skill declara solo las herramientas que
-  realmente necesita (principio de mínimo privilegio aplicado a agentes de IA).
-- **`model` sugerido por costo/complejidad:** las skills mecánicas (`verificar`,
-  `pdf`, `transcribir`, `contexto`) están marcadas para modelos más económicos;
-  las que requieren razonamiento (`plan`, `brainstorm`, `debug`, `review`,
-  `auditar`) para modelos de mayor capacidad. Ajusta según los modelos
-  disponibles en tu configuración.
-- **Sección `Troubleshooting` obligatoria:** cada `SKILL.md` termina con casos
-  reales de fallo y cómo resolverlos, no solo el camino feliz.
-- **Distinción Verificado / Inferido / Recomendado:** las skills de análisis
-  (`debug`, `review`, `auditar`, `verificar`) fuerzan esta distinción explícita
-  para evitar que el modelo presente una suposición como un hecho comprobado.
+  necesita.
+- **`model` sugerido por costo y complejidad:** las mecánicas apuntan a modelos
+  económicos y las que requieren razonamiento, a modelos de mayor capacidad.
+  Ajusta según los modelos disponibles en tu configuración.
+- **Casos de fallo documentados:** cada `SKILL.md` incluye los fallos conocidos
+  y cómo resolverlos, no solo el camino feliz.
+- **Evidencia antes que afirmación:** las skills de análisis distinguen lo
+  verificado de lo inferido.
+- **Convenciones opcionales del espacio de trabajo:** algunas skills mencionan
+  `CLAUDE.md`, `.claude/wip.md` (notas de la tarea en curso) o
+  `REPOSITORY-LAYOUT.md` (inventario de proyectos). Si no existen, la skill lo
+  dice y sigue con lo que haya.
+- **Skills de otros repos:** varias cierran con `/session-audit verificar` o
+  derivan a `/herramientas-seguridad` y `/seguridad-ia-agentes`. Son opcionales
+  y están en los repos de abajo.
 
 ## Skills relacionadas, en repos separados
 
-Esta colección solo incluye skills de propósito general (aplicables a
-cualquier tipo de proyecto). Skills de dominio específico viven en repos
-propios para no diluir el catálogo:
+Las skills con muchos archivos o de un dominio específico tienen repo propio:
 
+- [`session-audit-skill`](https://github.com/matias00allende/session-audit-skill) -
+  cierre de sesión con auditoría basada en evidencia; incluye scripts, hook y
+  agente auditor.
+- [`control-escritorio-skill`](https://github.com/matias00allende/control-escritorio-skill) -
+  operación de aplicaciones de escritorio de Windows.
 - [`claude-code-security-skills`](https://github.com/matias00allende/claude-code-security-skills) -
-  colección de skills de integración con herramientas de seguridad (SSL Labs,
-  y las que se sumen a futuro).
-- [`premortem-skill`](https://github.com/matias00allende/premortem-skill) -
-  skill única de análisis de fracaso anticipado (premortem), publicada aparte
-  por ser una técnica de análisis estratégico, no una skill de flujo de
-  desarrollo general.
+  escáneres, TLS/SSL, seguridad de aplicaciones con IA e ingeniería reversa de
+  sistemas heredados.
+- [`claude-code-hooks`](https://github.com/matias00allende/claude-code-hooks) -
+  hooks de aviso, entre ellos los dos que acompañan a `redactar`.
+- [`finops-framework-skills-agents`](https://github.com/matias00allende/finops-framework-skills-agents) -
+  evaluación de madurez FinOps.
+- [`php-patch`](https://github.com/matias00allende/php-patch) - remediación de
+  PHP vulnerable u obsoleto en servidores Linux.
 
 ## Autor
 
 Matías Allende
-[LinkedIn](https://www.linkedin.com/in/matiasallende/) · matias00allende@users.noreply.github.com
+[LinkedIn](https://www.linkedin.com/in/matiasallende/) · [GitHub](https://github.com/matias00allende)
 
 ## Licencia
 
