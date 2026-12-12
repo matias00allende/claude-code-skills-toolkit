@@ -74,6 +74,35 @@ nuevas para que no compitan por los mismos disparadores.
 
 ## Instalación
 
+### Como plugin
+
+Este repo es también un marketplace de plugins de Claude Code. Desde una
+sesión:
+
+```
+/plugin marketplace add matias00allende/claude-code-skills-toolkit
+/plugin install skills-toolkit@matias-allende
+```
+
+Instaladas así, las skills llevan el prefijo del plugin: `/skills-toolkit:depurar`.
+El mismo marketplace ofrece los demás plugins del autor; cada uno se instala
+con `/plugin install <nombre>@matias-allende`:
+
+| Plugin | Contenido | Repo |
+|---|---|---|
+| `skills-toolkit` | Las 15 skills de este repo | este |
+| `security-skills` | 4 skills de seguridad | [`claude-code-security-skills`](https://github.com/matias00allende/claude-code-security-skills) |
+| `control-escritorio` | Operación de aplicaciones de escritorio de Windows | [`control-escritorio-skill`](https://github.com/matias00allende/control-escritorio-skill) |
+| `hooks-aviso` | 5 hooks de aviso, registrados al instalar | [`claude-code-hooks`](https://github.com/matias00allende/claude-code-hooks) |
+| `php-patch` | Remediación de PHP en servidores Linux | [`php-patch`](https://github.com/matias00allende/php-patch) |
+| `agentin` | 11 skills para contenido de LinkedIn | [`linkedin-agent-skill`](https://github.com/matias00allende/linkedin-agent-skill) |
+| `consumo-bedrock` | Tablero de consumo de la sesión | [`consumo-bedrock`](https://github.com/matias00allende/consumo-bedrock) |
+
+`session-audit-skill` y `finops-framework-skills-agents` se instalan por copia,
+según su README: sus scripts esperan rutas fijas bajo `~/.claude/`.
+
+### Por copia
+
 Cada skill es independiente. Copia la carpeta completa de la skill que quieras
 usar a tu directorio de skills de Claude Code:
 

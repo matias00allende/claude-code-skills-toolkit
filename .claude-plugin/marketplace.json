@@ -1,0 +1,64 @@
+{
+  "name": "matias-allende",
+  "owner": {
+    "name": "Matías Allende"
+  },
+  "metadata": {
+    "description": "Skills, hooks y herramientas para Claude Code, en español."
+  },
+  "plugins": [
+    {
+      "name": "skills-toolkit",
+      "source": "./",
+      "description": "Quince skills de uso general en español: planificación, depuración, revisión de código, calidad, documentación, redacción, análisis de documentos y diseño de interfaces."
+    },
+    {
+      "name": "security-skills",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/claude-code-security-skills"
+      },
+      "description": "Cuatro skills de seguridad en español: escáneres con triage, TLS/SSL con SSL Labs, seguridad de aplicaciones con IA y agentes, e ingeniería reversa de sistemas heredados."
+    },
+    {
+      "name": "control-escritorio",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/control-escritorio-skill"
+      },
+      "description": "Skill para operar aplicaciones de escritorio de Windows por accesibilidad (UI Automation): elegir una ventana, observar, actuar un paso y verificar."
+    },
+    {
+      "name": "hooks-aviso",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/claude-code-hooks"
+      },
+      "description": "Cinco hooks de aviso que no bloquean: delegación a subagentes, documentos editados a mano, integridad de la memoria y dos recordatorios de redacción."
+    },
+    {
+      "name": "php-patch",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/php-patch"
+      },
+      "description": "Skill para remediar PHP vulnerable u obsoleto en servidores Linux, de forma gradual y con rollback por sitio."
+    },
+    {
+      "name": "agentin",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/linkedin-agent-skill"
+      },
+      "description": "Once skills para redactar y revisar contenido de LinkedIn en español de Chile. No se conecta a LinkedIn: tú publicas a mano."
+    },
+    {
+      "name": "consumo-bedrock",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/consumo-bedrock"
+      },
+      "description": "Tablero de consumo de la sesión para Claude Code sobre Bedrock o API: contexto, tokens, caché, modelos, subagentes y herramientas."
+    }
+  ]
+}
