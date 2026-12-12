@@ -61,6 +61,14 @@
       "description": "Tablero de consumo de la sesión para Claude Code sobre Bedrock o API: contexto, tokens, caché, modelos, subagentes y herramientas."
     },
     {
+      "name": "dictado",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/dictado-claude-code"
+      },
+      "description": "Botón Dictar sobre el prompt de Claude Code: graba el micrófono, transcribe con whisper local y escribe el texto en el prompt. Windows; el audio no sale del equipo."
+    },
+    {
       "name": "session-audit",
       "source": {
         "source": "github",

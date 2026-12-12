@@ -97,6 +97,7 @@ con `/plugin install <nombre>@matias-allende`:
 | `php-patch` | Remediación de PHP en servidores Linux | [`php-patch`](https://github.com/matias00allende/php-patch) |
 | `agentin` | 11 skills para contenido de LinkedIn | [`linkedin-agent-skill`](https://github.com/matias00allende/linkedin-agent-skill) |
 | `consumo-bedrock` | Tablero de consumo de la sesión | [`consumo-bedrock`](https://github.com/matias00allende/consumo-bedrock) |
+| `dictado` | Botón de dictado por voz con whisper local (Windows) | [`dictado-claude-code`](https://github.com/matias00allende/dictado-claude-code) |
 | `session-audit` | Cierre de sesión con auditoría; skill, hook y agente | [`session-audit-skill`](https://github.com/matias00allende/session-audit-skill) |
 | `finops-framework` | 3 skills y un agente de madurez FinOps | [`finops-framework-skills-agents`](https://github.com/matias00allende/finops-framework-skills-agents) |
 
