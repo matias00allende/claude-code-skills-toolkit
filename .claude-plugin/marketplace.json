@@ -59,6 +59,22 @@
         "repo": "matias00allende/consumo-bedrock"
       },
       "description": "Tablero de consumo de la sesión para Claude Code sobre Bedrock o API: contexto, tokens, caché, modelos, subagentes y herramientas."
+    },
+    {
+      "name": "session-audit",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/session-audit-skill"
+      },
+      "description": "Cierre de sesión con auditoría basada en evidencia; incluye scripts, hook y agente auditor."
+    },
+    {
+      "name": "finops-framework",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/finops-framework-skills-agents"
+      },
+      "description": "Tres skills y un agente para evaluar y mejorar la madurez FinOps según el FinOps Framework 2026."
     }
   ]
 }
