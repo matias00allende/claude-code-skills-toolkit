@@ -83,6 +83,22 @@
         "repo": "matias00allende/finops-framework-skills-agents"
       },
       "description": "Tres skills y un agente para evaluar y mejorar la madurez FinOps según el FinOps Framework 2026."
+    },
+    {
+      "name": "presentaciones",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/presentaciones-skill"
+      },
+      "description": "Criterio y herramientas para crear, diseñar, editar y validar presentaciones PPTX."
+    },
+    {
+      "name": "video",
+      "source": {
+        "source": "github",
+        "repo": "matias00allende/video-skill"
+      },
+      "description": "Criterio y herramientas para producir y validar video, de la preproducción a la entrega."
     }
   ]
 }

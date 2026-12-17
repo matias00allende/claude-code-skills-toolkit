@@ -100,6 +100,8 @@ con `/plugin install <nombre>@matias-allende`:
 | `dictado` | Botón de dictado por voz con whisper local (Windows) | [`dictado-claude-code`](https://github.com/matias00allende/dictado-claude-code) |
 | `session-audit` | Cierre de sesión con auditoría; skill, hook y agente | [`session-audit-skill`](https://github.com/matias00allende/session-audit-skill) |
 | `finops-framework` | 3 skills y un agente de madurez FinOps | [`finops-framework-skills-agents`](https://github.com/matias00allende/finops-framework-skills-agents) |
+| `presentaciones` | Crear, diseñar, editar y validar presentaciones PPTX | [`presentaciones-skill`](https://github.com/matias00allende/presentaciones-skill) |
+| `video` | Producir y validar video, de la preproducción a la entrega | [`video-skill`](https://github.com/matias00allende/video-skill) |
 
 ### Por copia
 
